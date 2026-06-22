@@ -201,10 +201,10 @@ server.tool(
 
       const processedAttachments = attachments.map((att) => {
         let content = att.content;
-        if (att.encoding === "base64") {
-          content = Buffer.from(att.content, "base64");
-        } else if (typeof content === "string" && (content.startsWith("/") || content.startsWith(".") || content.startsWith("~"))) {
+        if (typeof content === "string" && (content.startsWith("/") || content.startsWith(".") || content.startsWith("~"))) {
           content = fs.readFileSync(content.replace(/^~/, process.env.HOME));
+        } else if (att.encoding === "base64") {
+          content = Buffer.from(att.content, "base64");
         }
         return { filename: att.filename, content, contentType: att.contentType };
       });

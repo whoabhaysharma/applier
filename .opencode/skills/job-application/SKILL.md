@@ -54,6 +54,8 @@ Load the `find-hr-email` skill — it contains the full email discovery workflow
 
 ## Phase 3 — Resume Tailoring
 
+**Hard rule: EVERY application gets a unique tailored resume PDF. Never reuse the same PDF for different jobs.**
+
 ### Process
 
 For each job, create a tailored resume markdown file following these rules:
@@ -61,21 +63,24 @@ For each job, create a tailored resume markdown file following these rules:
 1. **Load the `resume-styling` skill** for the CSS template, markdown structure rules, and ATS guidelines — it is the single source of truth for resume formatting
 2. Read the resume details from `user.json`
 3. **Analyze the job description** for keywords, required skills, and preferences
-4. **Reorder and emphasize** matching skills and experiences
-5. **Rewrite bullets** to use JD keywords naturally while staying truthful
-6. **Adjust the professional summary** to mirror the job's focus areas
-7. **Prioritize relevant projects** — move the most relevant one to the top
-8. **Drop or minimize** experience that doesn't apply
-9. **Write a temporary tailored `.md` file** (e.g., `/tmp/opencode/tailored-[company].md`) with all modifications applied
-10. **Generate the PDF** from the temporary `.md` file using the CSS from the `resume-styling` skill
-11. **Delete the temporary `.md` file** after the PDF is successfully generated
+4. **Research the company** — what they do, their industry, tech stack, and values
+5. **Reorder and emphasize** matching skills and experiences
+6. **Rewrite bullets** to use JD keywords naturally while staying truthful
+7. **Adjust the professional summary** to mirror the job's focus areas and company domain
+8. **Prioritize relevant projects** — move the one closest to the company's domain to the top
+9. **Drop or minimize** experience that doesn't apply
+10. **Write a temporary tailored `.md` file** (e.g., `/tmp/opencode/tailored-[company].md`) with all modifications applied
+11. **Generate the PDF** from the temporary `.md` file using the CSS from the `resume-styling` skill
+12. **Delete the temporary `.md` file** after the PDF is successfully generated
 
 ### Tailoring Rules
 
+- **Analyze JD first** — extract required skills, keywords, and tone from the job description before writing
+- **Company research** — visit the company website to understand their product/industry, then align project examples
 - **Skills section**: Reorder matching skills first; keep the same categories but sort items within each category so matching skills lead
 - **Experience bullets**: Rewrite bullets to include JD keywords. Example: if JD mentions "microservices", highlight any distributed system work
-- **Projects**: If a project matches the company's domain (e.g., booking platform for a travel company), list it first
-- **Summary**: Rewrite the first sentence to mention exactly what the company needs
+- **Projects**: If a project matches the company's domain (e.g., booking platform for a travel company, ad platform for an ad-tech company), list it first
+- **Summary**: Rewrite the first sentence to mention exactly what the company needs — reference the role title and core domain
 - **NEVER fabricate** skills, experience, or qualifications
 - **Keep it one A4 page**
 
