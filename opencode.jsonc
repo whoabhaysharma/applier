@@ -32,6 +32,10 @@
     "setup": {
       "description": "Runs the interactive project setup — collects personal details, SMTP credentials, and installs dependencies.",
       "mode": "subagent"
+    },
+    "resume-creator": {
+      "description": "Creates professionally styled A4 PDF resumes with custom content and formatting options.",
+      "mode": "subagent"
     }
   },
   "skills": {

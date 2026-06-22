@@ -44,6 +44,7 @@ of all SMTP environment variables.
 | `npm run dashboard` | Start the application tracking dashboard at http://localhost:3456 |
 | `npm run dashboard:build` | Rebuild the dashboard after changes |
 | Inline | Say "update my phone" etc. — job-apply agent edits `user.json` directly |
+| `resume-creator` | Generates a polished A4 PDF resume with style choices — run via `task` with subagent_type `resume-creator` |
 
 ## Hard rules
 
