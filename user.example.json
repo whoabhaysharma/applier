@@ -1,0 +1,63 @@
+{
+  "name": "Your Full Name",
+  "title": "Full-Stack Developer",
+  "location": "City, State, Country",
+  "phone": "+91 1234567890",
+  "email": "you@example.com",
+  "social": {
+    "linkedin": "linkedin.com/in/yourprofile",
+    "github": "github.com/yourprofile",
+    "portfolio": "yourportfolio.dev"
+  },
+  "summary": "Full-Stack Developer with X+ years of experience specializing in React.js, Next.js, TypeScript, and Node.js for scalable web applications. Proven track record of leading projects and delivering measurable business impact.",
+  "skills": {
+    "Frontend": "JavaScript (ES6+), TypeScript, React.js, Next.js, HTML5, CSS3, Tailwind CSS, Responsive Design",
+    "Backend & Integration": "Node.js, Express.js, RESTful APIs, WebSockets, Firebase",
+    "Tools & DevOps": "Git, GitHub, Docker & Docker Compose, AWS (EC2, Lambda, S3), Vercel, Netlify",
+    "Databases & AI": "PostgreSQL, MongoDB, Vector Databases, LLMs"
+  },
+  "experience": [
+    {
+      "title": "Full-Stack Developer",
+      "company": "Company Name",
+      "location": "City, Country",
+      "dates": "Jan 2022 – Present",
+      "bullets": [
+        "Led end-to-end development of a flagship product using React.js, Next.js, and TypeScript, serving X+ users.",
+        "Architected a reusable component library and provided technical guidance to a team of X developers.",
+        "Optimized application performance, reducing load times by X% through code splitting and lazy loading.",
+        "Managed cloud infrastructure and automated CI/CD pipelines using Docker and GitHub Actions."
+      ]
+    },
+    {
+      "title": "Junior Developer",
+      "company": "Previous Company",
+      "location": "City, Country",
+      "dates": "Jun 2020 – Dec 2021",
+      "bullets": [
+        "Developed and maintained responsive UI components using React.js and Redux.",
+        "Collaborated with cross-functional teams to ship features on schedule.",
+        "Improved page load times by X% through asset optimization and caching strategies."
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "name": "Project Name",
+      "tech": "React.js, Next.js, TypeScript, REST APIs",
+      "description": "Built a full-stack web application that solves [problem]. Implemented key features including [feature A], [feature B], and integrated [technology] for real-time updates."
+    },
+    {
+      "name": "Another Project",
+      "tech": "Node.js, Express, MongoDB, Docker",
+      "description": "Designed and deployed a microservice for [purpose], handling X requests/day with 99.9% uptime."
+    }
+  ],
+  "education": {
+    "degree": "B.Tech., Computer Science & Engineering",
+    "institution": "University Name",
+    "location": "City, Country",
+    "dates": "Mar 2018 – Mar 2022",
+    "gpa": "X.X / 10"
+  }
+}

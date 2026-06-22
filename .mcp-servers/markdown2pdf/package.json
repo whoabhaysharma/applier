@@ -1,0 +1,17 @@
+{
+  "name": "applier-markdown2pdf-mcp",
+  "version": "1.0.0",
+  "description": "Local MCP server for converting markdown to PDF (puppeteer-based)",
+  "type": "module",
+  "main": "server.js",
+  "private": true,
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.29.0",
+    "marked": "^18.0.5",
+    "puppeteer": "^25.1.0",
+    "zod": "^3.23.8"
+  }
+}

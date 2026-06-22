@@ -1,0 +1,40 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "playwright": {
+      "type": "local",
+      "command": [
+        "npx",
+        "@playwright/mcp@latest",
+        "--user-data-dir",
+        ".playwright-profile"
+      ],
+      "enabled": true
+    },
+    "markdown2pdf": {
+      "type": "local",
+      "command": ["node", ".mcp-servers/markdown2pdf/server.js"],
+      "cwd": ".",
+      "enabled": true
+    },
+    "email": {
+      "type": "local",
+      "command": ["node", ".mcp-servers/email/server.js"],
+      "cwd": ".",
+      "enabled": true
+    }
+  },
+  "agent": {
+    "job-apply": {
+      "description": "Searches React/Node jobs, tailors resumes, and sends applications.",
+      "mode": "subagent"
+    },
+    "setup": {
+      "description": "Runs the interactive project setup — collects personal details, SMTP credentials, and installs dependencies.",
+      "mode": "subagent"
+    }
+  },
+  "skills": {
+    "paths": [".opencode/skills"]
+  }
+}

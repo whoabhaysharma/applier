@@ -1,0 +1,33 @@
+# Dependencies
+node_modules/
+dashboard/node_modules/
+dashboard/dist/
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Local MCP server installs
+.mcp-servers/*/node_modules
+.playwright-mcp/
+
+# User-generated personal config
+user.json
+
+# Playwright browser profile
+.playwright-profile/
+
+# Generated artifacts
+resumes/
+applications.csv
+applications.db
+applications.db-shm
+applications.db-wal
+*.pdf
