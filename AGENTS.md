@@ -29,6 +29,7 @@ of all SMTP environment variables.
 | Application tracking | `applications.db` — SQLite database with all application records |
 | Setup / update flow | `.opencode/agents/setup.md` |
 | Job-apply workflow | `.opencode/skills/job-application/SKILL.md` — load via `skill` tool |
+| Resume styling rules | `.opencode/skills/resume-styling/SKILL.md` — shared CSS + structure rules; load via `skill` tool |
 | Email credentials | `.env` (loaded by email MCP server on boot) |
 | Schema reference | `user.example.json` |
 
@@ -43,8 +44,8 @@ of all SMTP environment variables.
 | `node scripts/track.js add ...` | Add an application from the command line |
 | `npm run dashboard` | Start the application tracking dashboard at http://localhost:3456 |
 | `npm run dashboard:build` | Rebuild the dashboard after changes |
+| `resume-creator` | Generates a polished A4 PDF resume — load the `resume-styling` skill for CSS and structure rules. Run via `task` with subagent_type `resume-creator`. |
 | Inline | Say "update my phone" etc. — job-apply agent edits `user.json` directly |
-| `resume-creator` | Generates a polished A4 PDF resume with style choices — run via `task` with subagent_type `resume-creator` |
 
 ## Hard rules
 
@@ -71,7 +72,8 @@ of all SMTP environment variables.
 The `email` server only boots when `SMTP_USER` and `SMTP_PASS` are
 present in `.env`. If missing, run `setup` to configure them.
 
-## Two agents defined in this project
+## Three agents defined in this project
 
 - **`job-apply`** (subagent) — the main workflow: search → collect → confirm → tailor → send → track
 - **`setup`** (subagent) — initial project configuration and profile updates
+- **`resume-creator`** (subagent) — generates a polished A4 PDF resume from user data

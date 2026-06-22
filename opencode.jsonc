@@ -34,7 +34,7 @@
       "mode": "subagent"
     },
     "resume-creator": {
-      "description": "Creates professionally styled A4 PDF resumes with custom content and formatting options.",
+      "description": "Creates professionally styled A4 PDF resumes using the resume-styling skill (CSS template, structure rules, ATS guidelines). When invoking, include instructions to load the resume-styling skill for formatting.",
       "mode": "subagent"
     }
   },
