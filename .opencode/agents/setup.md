@@ -64,42 +64,32 @@ If the user only wants to update specific fields:
 
 Write the data to `user.json` at the project root following the exact same structure as `user.example.json`. Confirm with the user before writing.
 
-## Configure email (SMTP)
+## Configure email
 
-If `.env` doesn't exist:
+If `.env` doesn't exist, ask: **"Would you like to set up email sending? If yes, I'll need your email credentials. If not, you can skip this — everything else will still work."**
 
-1. Copy `.env.example` to `.env`:
-   ```
-   cp .env.example .env
-   ```
-2. Open `.env` and fill in your values, especially `SMTP_USER` and `SMTP_PASS`.
+If yes, collect these details conversationally (one at a time):
 
-If `.env` exists but the user wants to change it, ask which fields to update.
+1. **"What Gmail address will you send from?"** — must be a @gmail.com address
+2. **"I'll need an app password for security. Have you set one up?"**
+   - If no: Explain: *"Your regular Gmail password won't work here — you need a special 16-character app password. Here's how to get one (takes ~2 minutes):"*
+     1. Go to https://myaccount.google.com/apppasswords
+     2. If asked, turn on 2-Step Verification first
+     3. Select "Mail" as the app and "Other" as the device — name it "applier"
+     4. Click Generate — you'll get a 16-character code like `abcd efgh ijkl mnop`
+     5. Paste that code here
+   - If yes: Ask them to paste it
 
-### ⚠️ Important: Gmail App Passwords
+Validate the email is @gmail.com. If not, say: *"This setup currently only supports Gmail. Please provide a @gmail.com address."*
 
-`SMTP_PASS` is NOT your Gmail account password. It is a **16-character App Password** generated specifically for this app. Here's how to get one:
+After collecting, write `.env` yourself with the correct values. The user never edits a file directly.
 
-1. **Enable 2-Step Verification** at https://myaccount.google.com/security — you MUST have 2FA turned on for App Passwords to work
-2. Go to https://myaccount.google.com/apppasswords
-3. Select "Mail" as the app and "Other (custom name)" as the device — name it "opencode-applier"
-4. Click "Generate" — Gmail will show you a 16-character password in the format `abcd efgh ijkl mnop`
-5. Copy that password (including spaces) and paste it as the value for `SMTP_PASS` in `.env`
-
-If you don't set SMTP creds, the email MCP server simply won't boot (it logs an error and skips sending). The rest of the project still works — you can still search jobs, tailor resumes, and generate PDFs. See `.env.example` for full documentation of all variables.
-
-SMTP fields:
-- SMTP host (default: smtp.gmail.com)
-- SMTP port (default: 587)
-- SMTP email address
-- SMTP app password
-- SMTP from address (usually same as SMTP_USER)
-- Write to `.env` in the project root
+If they skip, that's fine — say: *"No problem, you can set it up later anytime by saying 'setup' again."*
 
 ## Create directories & install
 
 - Create `.playwright-profile/` directory in the project root if it doesn't exist
-- Run `npm install` in both `.mcp-servers/email` and `.mcp-servers/markdown2pdf`
+- Run `npm install` (from root) — this also installs dependencies for the MCP servers and dashboard. No system tools needed (Python, C++, etc.) since all deps are pure JavaScript.
 
 ## Initialize SQLite database
 

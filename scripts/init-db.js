@@ -1,15 +1,6 @@
-import Database from 'better-sqlite3';
-import { existsSync } from 'fs';
-import { join, dirname } from 'path';
-import { fileURLToPath } from 'url';
+import { open } from './db.js';
 
-const __dirname = dirname(fileURLToPath(import.meta.url));
-const dbPath = join(__dirname, '..', 'applications.db');
-
-const db = new Database(dbPath);
-
-db.pragma('journal_mode = DELETE');
-db.pragma('foreign_keys = ON');
+const db = await open();
 
 db.exec(`
   CREATE TABLE IF NOT EXISTS applications (
@@ -29,7 +20,8 @@ db.exec(`
   )
 `);
 
-console.log(`SQLite database initialized at ${dbPath}`);
+console.log(`SQLite database initialized`);
 console.log('Applications table is ready.');
 
+db.save();
 db.close();

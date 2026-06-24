@@ -1,11 +1,11 @@
-import Database from 'better-sqlite3'
+import { open } from './db.js'
 import { join, dirname } from 'path'
 import { fileURLToPath } from 'url'
-import { readFileSync, existsSync } from 'fs'
+import { readFileSync, existsSync, statSync } from 'fs'
+import { createServer } from 'http'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const root = join(__dirname, '..')
-const dbPath = join(root, 'applications.db')
 const dashboardDist = join(root, 'dashboard', 'dist')
 const resumesDir = join(root, 'resumes')
 
@@ -13,15 +13,11 @@ const port = process.env.PORT || 3456
 
 let db
 try {
-  db = new Database(dbPath)
-  db.pragma('journal_mode = WAL')
+  db = await open()
 } catch {
   console.error('Could not open applications.db. Run `node scripts/init-db.js` first.')
   process.exit(1)
 }
-
-import { createServer } from 'http'
-import { statSync } from 'fs'
 
 function sendJSON(res, data, status = 200) {
   res.writeHead(status, { 'Content-Type': 'application/json' })
@@ -54,16 +50,13 @@ const server = createServer((req, res) => {
   const url = new URL(req.url, `http://localhost:${port}`)
   const path = url.pathname
 
-  // CORS
   res.setHeader('Access-Control-Allow-Origin', '*')
 
-  // API: list all applications
   if (path === '/api/applications' && req.method === 'GET') {
     const rows = db.prepare('SELECT * FROM applications ORDER BY date DESC').all()
     return sendJSON(res, rows)
   }
 
-  // API: single application
   const detailMatch = path.match(/^\/api\/applications\/(\d+)$/)
   if (detailMatch && req.method === 'GET') {
     const row = db.prepare('SELECT * FROM applications WHERE id = ?').get(detailMatch[1])
@@ -71,7 +64,6 @@ const server = createServer((req, res) => {
     return sendJSON(res, row)
   }
 
-  // Serve resume PDFs
   if (path.startsWith('/resumes/')) {
     const filePath = join(root, path)
     if (filePath.startsWith(resumesDir) && existsSync(filePath)) {
@@ -79,13 +71,11 @@ const server = createServer((req, res) => {
     }
   }
 
-  // Serve built dashboard
   const filePath = join(dashboardDist, path === '/' ? 'index.html' : path === '' ? 'index.html' : path)
   if (existsSync(filePath) && statSync(filePath).isFile()) {
     return serveStatic(res, filePath)
   }
 
-  // SPA fallback
   const indexPath = join(dashboardDist, 'index.html')
   if (existsSync(indexPath)) {
     return serveStatic(res, indexPath)

@@ -26,6 +26,9 @@ user.json
 
 # Generated artifacts
 resumes/
+
+# Temp/transient data
+company-emails.json
 applications.csv
 applications.db
 applications.db-shm

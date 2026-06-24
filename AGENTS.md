@@ -12,10 +12,12 @@ inherited from global config.
 ## First-time setup
 
 ```bash
-npm install                      # installs root deps + MCP server deps via postinstall
+npm install                      # installs everything — all deps are pure JS, no system tools needed
 node scripts/init-db.js          # initialize SQLite database
 > setup                          # in OpenCode — AI walks through config
 ```
+
+**Zero system dependencies** — no Python, no C++ compiler, no system libraries required. Everything is self-contained in `node_modules`.
 
 This generates `user.json` (personal data + resume) and `.env` (SMTP
 creds) — both gitignored. See `.env.example` for a documented reference

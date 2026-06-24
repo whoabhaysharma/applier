@@ -1,11 +1,4 @@
-import Database from 'better-sqlite3'
-import { join, dirname } from 'path'
-import { fileURLToPath } from 'url'
-
-const __dirname = dirname(fileURLToPath(import.meta.url))
-const dbPath = join(__dirname, '..', 'applications.db')
-const db = new Database(dbPath)
-db.pragma('journal_mode = DELETE')
+import { open } from './db.js'
 
 const [cmd, ...args] = process.argv.slice(2)
 
@@ -24,6 +17,8 @@ Examples:
   process.exit(1)
 }
 
+const db = await open()
+
 switch (cmd) {
   case 'add': {
     if (args.length < 8) {
@@ -35,8 +30,8 @@ switch (cmd) {
       INSERT INTO applications (date, company, job_title, location, contact_email, resume_file, status, method, email_content)
       VALUES (date('now'), ?, ?, ?, ?, ?, ?, ?, ?)
     `)
-    const result = stmt.run(company, job_title, location || null, contact_email || null, resume_file || null, status, method || null, email_content || null)
-    console.log(`Application logged (id: ${result.lastInsertRowid})`)
+    stmt.run(company, job_title, location || null, contact_email || null, resume_file || null, status, method || null, email_content || null)
+    console.log(`Application logged`)
     break
   }
 
@@ -68,4 +63,5 @@ switch (cmd) {
     usage()
 }
 
+db.save()
 db.close()
