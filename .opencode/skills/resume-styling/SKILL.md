@@ -24,13 +24,13 @@ Use `markdown2pdf_create_pdf` with:
 ```css
 @page {
   size: A4;
-  margin: 0.35in 0.5in 0.3in 0.5in;
+  margin: 0.25in 0.4in 0.2in 0.4in;
 }
 
 body {
   font-family: "Latin Modern Roman", "TeXGyreTermes", "Georgia", "Times New Roman", serif;
   font-size: 9.5pt;
-  line-height: 1.25;
+  line-height: 1.2;
   color: #1a1a1a;
 }
 
@@ -40,7 +40,7 @@ h1 {
   text-transform: uppercase;
   letter-spacing: 0.15em;
   text-align: center;
-  margin: 0 0 2pt 0;
+  margin: 0 0 1pt 0;
   padding: 0;
   color: #111;
 }
@@ -48,18 +48,18 @@ h1 {
 h1 + p {
   text-align: center;
   font-size: 8.5pt;
-  margin: 0 0 1pt 0;
+  margin: 0 0 0pt 0;
   color: #333;
 }
 
 h1 + p + p {
   text-align: center;
   font-size: 8pt;
-  margin: 0 0 8pt 0;
+  margin: 0 0 4pt 0;
 }
 
 p {
-  margin: 1pt 0;
+  margin: 0.5pt 0;
 }
 
 h2 {
@@ -67,7 +67,7 @@ h2 {
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  margin: 7pt 0 2pt 0;
+  margin: 5pt 0 1pt 0;
   padding: 0;
   color: #111;
 }
@@ -78,7 +78,7 @@ h2:after {
   width: 100%;
   height: 0.6px;
   background: #555;
-  margin-top: 1pt;
+  margin-top: 0.5pt;
 }
 
 hr {
@@ -86,14 +86,14 @@ hr {
 }
 
 ul {
-  margin: 1pt 0;
+  margin: 0.5pt 0;
   padding-left: 14pt;
 }
 
 li {
-  margin-bottom: 1pt;
+  margin-bottom: 0.5pt;
   font-size: 9pt;
-  line-height: 1.25;
+  line-height: 1.2;
 }
 
 strong {
@@ -101,9 +101,9 @@ strong {
 }
 
 .skill-line {
-  margin: 0.5pt 0;
+  margin: 0.3pt 0;
   font-size: 9pt;
-  line-height: 1.3;
+  line-height: 1.25;
 }
 
 .skill-cat {
@@ -124,7 +124,7 @@ em {
 }
 
 h2 + p {
-  margin-top: 0.5pt;
+  margin-top: 0.3pt;
 }
 ```
 

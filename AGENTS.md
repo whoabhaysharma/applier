@@ -69,6 +69,7 @@ of all SMTP environment variables.
 |---|---|---|
 | `playwright` | browser_* | Search jobs, scrape listings, fill ATS forms |
 | `markdown2pdf` | `create_pdf` | Render tailored resume to A4 PDF |
+| `pdf-to-image` | `pdf_to_image`, `pdf_page_count` | Convert PDF pages to PNG for visual review |
 | `email` | `send-email-with-attachment` | Send application with PDF attached |
 
 The `email` server only boots when `SMTP_USER` and `SMTP_PASS` are

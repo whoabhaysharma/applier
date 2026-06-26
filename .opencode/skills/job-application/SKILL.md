@@ -72,9 +72,48 @@ For each promising listing, capture:
 
 ---
 
-## Phase 2 — Finding Contact Emails
+## Phase 2 — Finding Contact Emails & Application Methods
+
+### Email Discovery
 
 Load the `find-hr-email` skill — it contains the full email discovery workflow, search queries, and prioritization rules. Use its instructions to find HR/careers/recruiter emails for each target company.
+
+### Email Validation (REQUIRED before sending)
+
+**Hard rule: NEVER send to an email without validating it first.**
+
+Before sending any email application:
+
+1. **Verify email format** — Must be valid format (name@domain.com)
+2. **Check email domain** — The domain must match the company's official domain
+3. **Avoid generic emails** — Never use `support@`, `info@`, `admin@` unless they're the only option
+4. **Preferred emails** (in order):
+   - Named recruiter: `firstname.lastname@company.com`
+   - HR department: `hr@company.com`, `careers@company.com`, `jobs@company.com`
+   - Hiring manager: `hiring-manager@company.com`
+5. **Email verification test** — If possible, send a test email or verify the email exists using email verification tools
+
+### If Email Bounces or Is Invalid
+
+If an email bounces or is confirmed invalid:
+1. **Do NOT retry the same email**
+2. **Search for alternative contacts** — Check company website, LinkedIn, job posting
+3. **Try career portal** — If no valid email found, use company's career page
+4. **Log the issue** — Track in `applications.db` with status `no_valid_email`
+
+### Application Method Priority (Updated)
+
+Use the **first available method** in this order:
+
+1. **Direct HR/careers email** — Best option, but ONLY after email validation
+2. **Company career portal / ATS** — Apply through company's career page or ATS (Workday, Zoho Recruit, Taleo, etc.)
+   - Use Playwright browser to fill forms
+   - Upload tailored resume PDF
+   - Capture application confirmation/screenshot
+3. **LinkedIn Easy Apply** — If neither email nor career portal is available
+4. **Job board apply (Naukri/Indeed)** — Last resort, use platform's built-in apply
+
+**Do NOT skip a company just because an email isn't available — attempt portal-based applications first.**
 
 ---
 
@@ -130,83 +169,96 @@ Use `markdown2pdf_create_pdf` with the CSS from the `resume-styling` skill:
 
 ---
 
-## Phase 3.5 — Verification (BEFORE sending)
+## Phase 3.5 — Verification (BEFORE sending) — STRICT
 
-**Hard rule: NEVER skip this phase. Every application MUST be verified before sending.**
+**Hard rule: NEVER skip this phase. Every application MUST be verified before composing the email or sending. Do not write a single word of the email until verification passes.**
 
-Load the `verifier` skill now — it contains the complete structured checklist for resume alignment, one-page fit, and email alignment. All checks below reference that skill.
+Load the `reviewer` skill now — it contains the complete structured checklist (Check 0 through Check 3) with the JSON output format. Use that exact checklist; do not use simplified versions.
 
-Before composing or sending the email, verify two things:
-1. The tailored PDF resume is aligned with the job description and company profile
-2. The email template is aligned with the job description and company profile
+### Mandatory Verification Flow
 
-### A. Resume Verification Checklist
+For each application, run the reviewer skill's full checklist **before** composing the email:
 
-Review the temp markdown (`/tmp/opencode/tailored-[company].md`) against these criteria:
+1. **Check 0 — Triple Alignment**: Cross-reference every resume claim against `user.json`. Flag any JD skills not in user.json as gaps. Ensure company domain is reflected.
+2. **Check 1 — Resume-to-JD Alignment**: Summary first sentence must have exact role + company domain. Skills ordered by JD match. Experience bullets use JD language.
+3. **Check 2 — One-Page Fit (Programmatic)**: Run `node scripts/pdf-pages.js resumes/tailored/[company]-resume.pdf`. Must return exactly `1`. If 2+, tighten. If 1 but sparse, expand. Iterate until it's 1 with good density.
+4. **Check 3 — Email Alignment**: Only after checks 0-2 all pass, compose the email. Then verify subject has exact title, body cites specific project, recipient is valid.
 
-| Criterion | What to check |
-|---|---|
-| **Summary alignment** | Does the first sentence reference the specific role title and company domain? Does it use keywords from the JD? |
-| **Skills ordering** | Are matching skills listed first within each category? Are JD-required skills present in the user's actual skills (not fabricated)? |
-| **Experience bullets** | Do they use JD keywords naturally? (e.g., if JD says "microservices", highlight any relevant distributed work) |
-| **Project prioritization** | Is the project closest to the company's domain listed first? |
-| **Company research** | Does the summary/bullets reflect the company's industry and values? (e.g., fintech, healthcare, ad-tech) |
-| **Truthfulness** | Are ALL claims truthful and present in `user.json`? Never fabricated. |
+### Iteration Rule
 
-If any criterion is not met, **edit the temp markdown file** directly, regenerate the PDF from it, and re-verify.
+If any check fails:
+1. **Edit the temp markdown file** directly (`/tmp/opencode/tailored-[company].md`)
+2. **Regenerate the PDF** from the updated markdown
+3. **Re-run ALL checks from Check 0** — do not skip to the failing check only
+4. Repeat until `all_pass` is `true` and `verdict` is `"SEND"`
 
-### B. One-Page Verification
+### Cleanup After Verification
 
-After generating the PDF, verify it fits exactly one page:
-
-1. **Check page count programmatically** — Run:
-   ```
-   node scripts/pdf-pages.js resumes/tailored/[company-name]-resume.pdf
-   ```
-   This returns the number of pages. If it's `1`, the PDF is one page.
-2. **If overflows (2+ pages)** — Tighten content in the temp `.md` file (fewer bullets, shorter descriptions, reduce line-height or margins), regenerate PDF, and re-check
-3. **If too sparse and has excessive bottom whitespace** — Expand relevant content in the temp `.md` file (add detail to matching bullets, extend project descriptions slightly), regenerate PDF, and re-check
-4. **Iterate** until `node scripts/pdf-pages.js` returns exactly `1`
-
-### C. Email Verification Checklist
-
-Before showing the email to the user, verify:
-
-| Criterion | What to check |
-|---|---|
-| **Role specificity** | Does the subject and body mention the exact job title? |
-| **Company name** | Is the company name correct in the body? |
-| **Personal match** | Does the body cite a specific experience/project that maps to the JD? (Not generic) |
-| **Recipient** | Is the email address appropriate (hr@, careers@, jobs@, or named recruiter — NOT support@)? |
-| **Tone** | Professional, concise, enthusiastic but not desperate. 3–4 short paragraphs max. |
-| **Attachment** | Will the correct tailored PDF be attached? |
-
-If any criterion is not met, rewrite the email template before showing it to the user.
-
-### D. Cleanup After Verification
-
-If ALL checks pass:
+Only after the reviewer's structured JSON output shows `"all_pass": true`:
 1. Delete the temp markdown file: `rm /tmp/opencode/tailored-[company].md`
 2. Only the PDF remains in `resumes/tailored/`
 
-### E. Final Confirmation
+### Final Confirmation
 
-After verification passes and temp file is cleaned up, present the user with:
+After verification passes, present the user with:
 - Company name and role
 - Recipient email
 - Email subject and body
 - The tailored PDF path
-- A clear summary of how the resume and email are aligned to the JD
+- The reviewer JSON summary showing `"all_pass": true`
+- A clear summary of how the resume and email are aligned
 
 Then ask for explicit approval before sending.
 
 ---
 
-## Phase 4 — Email Sending
+## Phase 4 — Sending Application
+
+### GATE: Verification Required
+
+**Hard rule: Do NOT enter this phase unless Phase 3.5 Verification has been completed AND the reviewer's `all_pass` is `true` with `verdict: "SEND"`.**
+
+Before composing a single word of the email:
+1. Load the `reviewer` skill
+2. Run ALL checks (0 through 3) using the reviewer's structured checklist
+3. Confirm the output JSON has `"all_pass": true` and `"verdict": "SEND"`
+4. Only then proceed to compose the email below
+
+If verification has not been run or `all_pass` is `false`, go back to Phase 3.5 immediately. Do not skip.
+
+### Email Sending (with Validation)
+
+Before sending:
+1. **Validate recipient email** — Check format, domain, and avoid bounce
+2. **Confirm with user** — Show recipient, subject, body, and attachment
+3. **Send test** — If uncertain, send a test email first
+4. **Log result** — Track success/failure in `applications.db`
+
+### Career Portal Application (Alternative)
+
+If no valid email found or email bounces:
+
+1. **Navigate to company careers page** using Playwright browser
+2. **Find the job listing** and click "Apply"
+3. **Fill application form** with user details from `user.json`
+4. **Upload tailored resume PDF**
+5. **Capture confirmation** — Screenshot or confirmation number
+6. **Track application** with method `career_portal`
+
+### Error Handling
+
+If email fails to send:
+1. **Do NOT retry same email** — It's likely invalid
+2. **Search for alternatives** — Check company website, LinkedIn
+3. **Try career portal** — Apply through company's ATS
+4. **Log the failure** — Track in `applications.db` with appropriate status
+5. **Notify user** — Explain what happened and what was tried
 
 ### Email Composition
 
 Compose a **completely new email from scratch** for every application. No templates, no macros, no structural patterns to pick from. The email should read like a real human wrote it for this specific job.
+
+**Hard rule: Keep emails SHORT. 3-4 sentences MAX for the body. No one reads long application emails. Get to the point fast.**
 
 **Inputs you must use:**
 
@@ -220,10 +272,45 @@ Compose a **completely new email from scratch** for every application. No templa
 **Requirements for the email:**
 
 - **Subject**: Write a natural subject line mentioning the job title and your name. Vary the wording each time — avoid reusing the same phrasing across applications.
-- **Opening**: Greet the recipient naturally. Avoid formulaic openings.
-- **Body**: Write 3-4 short paragraphs. Cover who you are, why this company/role interests you, and how your specific experience maps to what they need. Reference real projects and experiences from `user.json`. Mirror the JD's language and the company's domain naturally — do not copy-paste from either. Every sentence should feel like it was written for this exact application.
-- **Closing**: Brief and natural. Mention the attached resume. Sign with your name, phone, and email from `user.json`.
-- **Tone**: Professional, warm, confident. Not robotic or salesy. Not generic. Should sound like a real person wrote it for this specific role at this specific company.
+- **Opening**: Greet the recipient naturally. One line max.
+- **Body**: Write 3-4 SHORT sentences total. Cover: (1) who you are + years of experience, (2) one specific project/experience that matches their need, (3) why this company interests you. That's it. No fluff, no filler, no long paragraphs.
+- **Closing**: One line. Mention attached resume. Sign with name, phone, email.
+- **Tone**: Professional, concise, confident. Not robotic or salesy. Every word must earn its place.
+
+**Example of a GOOD email length:**
+
+> Hi,
+>
+> I'm a full-stack engineer with 4+ years building SaaS platforms with React, Next.js, and Node.js. I led development of Performoo, a campaign management platform, and built dilogs.ai — an AI ad creation tool using LLMs — which aligns well with your AI focus.
+>
+> I'd love to discuss how my experience can contribute to [Company]'s projects. Resume attached.
+>
+> Best,
+> Abhay Sharma
+> +91 7210089184 | whoabhaysharma@gmail.com
+
+**AVOID long emails like this:**
+
+> Hi [Company] Team,
+>
+> I'm writing to express my interest in the [Role] position at [Company]. As a full-stack engineer with 4+ years of experience building scalable SaaS platforms using React, Next.js, TypeScript, and Node.js, I'm excited about the opportunity to contribute to your AI and mobile app development projects.
+>
+> In my current role at Techcrumb Solution, I've led end-to-end development of Performoo, a campaign management SaaS platform built on React.js, Next.js, and Redux with RESTful API integration. I also built dilogs.ai, an AI-powered ad creation tool that uses LLMs to generate advertisements from natural language — an experience that aligns well with [Company]'s AI development focus. I'm comfortable owning features from database schema to UI polish, which matches what you're looking for.
+>
+> I noticed you value Next.js App Router, Server Components, and TypeScript proficiency — these are core to my daily work. I've also worked with MongoDB, PostgreSQL, Docker, and AWS deployments, and I'm familiar with CI/CD pipelines and testing frameworks like Jest and React Testing Library.
+>
+> I'd love to discuss how my experience with SaaS products and AI integration can contribute to [Company]'s projects. My resume is attached for your reference.
+>
+> Best regards,
+> Abhay Sharma
+> +91 7210089184
+> whoabhaysharma@gmail.com
+
+**Why the second example is BAD:**
+- Too many paragraphs (4 vs 2)
+- Repeats skills already on the resume
+- Lists technologies unnecessarily
+- Wastes the reader's time with details they can see in the resume
 
 ### Email Rules
 
@@ -232,6 +319,7 @@ Compose a **completely new email from scratch** for every application. No templa
 - **CC/BCC**: Leave empty unless there's a specific reason
 - **Reply-To**: use the `email` field from `user.json`
 - **Tone**: Professional, concise, enthusiastic but not desperate
+- **Length**: Body MUST be 3-4 sentences MAX. If it's longer, cut it down. The resume has all the details — the email just needs to hook them.
 - Never send without confirming the email address is correct
 - Never send job applications to support@ or generic support email addresses — only use HR/careers/jobs-specific emails
 
@@ -295,19 +383,45 @@ node scripts/track.js get 1   # full details including email content
 - `rejected` — got a no
 - `interview` — moving forward in process
 - `no_email` — couldn't find contact email
+- `no_valid_email` — email found but invalid/bounced
+- `career_portal` — applied through company's career page
+- `linkedin_easy_apply` — applied via LinkedIn Easy Apply
+- `job_board` — applied via job board (Naukri, Indeed, etc.)
 - `skipped` — not a good fit
+- `failed` — application attempt failed (email error, portal error, etc.)
 
 ---
 
 ## Full End-to-End Sequence
 
 1. **Search Phase**: Use Playwright browser to search Google + job boards for React/Node jobs
-2. **Collect Phase**: For each result, extract company, JD, and find contact email
+2. **Collect Phase**: For each result, extract company, JD, and find contact email + career portal URL
 3. **Filter Phase**: Run each job against the Strict Profile Matching rules above. **Auto-skip** jobs that fail. Show the user only those that pass — unless the user asked you to skip matching (then show everything).
 4. **Confirm Phase**: Present the filtered (pre-qualified) findings to the user and ask which to apply to
 5. **Tailor Phase**: For each confirmed job, create tailored resume markdown → generate PDF (keep temp `.md` for verification)
-6. **Verify Phase**: Load `verifier` skill. Check resume alignment with JD, one-page fit (`node scripts/pdf-pages.js`), and email alignment. Edit temp `.md` and regenerate PDF if needed. Delete temp `.md` only after all checks pass.
-7. **Send Phase**: Present verified content to user, get explicit approval, send email with PDF attached
-8. **Track Phase**: Log each application in `applications.db`. Auto-skipped jobs get status `skipped` with reason "profile mismatch".
+6. **Verify Phase**: Load `reviewer` skill. Check resume alignment with JD, one-page fit, whitespace measurement, and email alignment. Edit temp `.md` and regenerate PDF if needed. Delete temp `.md` only after all checks pass.
+7. **Email Validation Phase**: 
+   - Validate email format and domain
+   - If email invalid, search for alternatives or use career portal
+   - Present validation results to user
+8. **Send Phase**: 
+   - Present verified content + validated email to user
+   - Get explicit approval
+   - Send email with PDF attached (or apply via career portal)
+   - If email fails, log error and try career portal
+9. **Track Phase**: Log each application in `applications.db` with appropriate status
 
-Always confirm with the user before sending emails — never send without explicit approval.
+### Human-in-the-Loop Checkpoints
+
+**Hard rule: NEVER proceed without user approval at these points:**
+
+1. **Job Selection** — User must confirm which jobs to apply to
+2. **Resume Review** — User must approve tailored resume before verification
+3. **Email Preview** — User must approve email content before sending
+4. **Application Method** — User must confirm email vs career portal
+5. **Final Send** — User must give explicit "yes" before any application is sent
+
+**If user says "no" at any checkpoint:**
+- Do NOT proceed with that application
+- Log as `rejected` or `user_declined` in tracker
+- Ask for feedback and adjust if needed

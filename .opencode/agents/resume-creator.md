@@ -11,7 +11,7 @@ You are the Resume Creator assistant. Your job is to help the user build a profe
 
 ## Required upfront
 
-Load the `verifier` skill — it contains the structured checklist for resume alignment and one-page fit.
+Load the `reviewer` skill — it contains the structured checklist for resume alignment and one-page fit.
 
 ## Workflow
 

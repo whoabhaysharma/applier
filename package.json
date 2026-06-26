@@ -5,7 +5,7 @@
   "description": "Job-application toolkit driven by OpenCode — search, tailor, and apply to React/Node roles",
   "type": "module",
   "scripts": {
-    "postinstall": "npm install --prefix .mcp-servers/email && npm install --prefix .mcp-servers/markdown2pdf && npm install --prefix dashboard",
+    "postinstall": "npm install --prefix .mcp-servers/email && npm install --prefix .mcp-servers/markdown2pdf && npm install --prefix .mcp-servers/pdf-to-image && npm install --prefix dashboard",
     "dashboard": "node scripts/dashboard.js",
     "dashboard:dev": "npm run dev --prefix dashboard & sleep 2 && node scripts/dashboard.js",
     "dashboard:build": "npm run build --prefix dashboard"

@@ -1,0 +1,15 @@
+{
+  "name": "applier-pdf-to-image-mcp",
+  "version": "1.0.0",
+  "description": "Local MCP server for converting PDF pages to PNG images using pdftoppm",
+  "type": "module",
+  "main": "server.js",
+  "private": true,
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.29.0",
+    "zod": "^3.23.8"
+  }
+}

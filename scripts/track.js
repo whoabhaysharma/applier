@@ -59,6 +59,24 @@ switch (cmd) {
     break
   }
 
+  case 'update': {
+    if (args.length < 3) {
+      console.error('Error: update requires <id> <field> <value>. See usage below.')
+      usage()
+    }
+    const [id, field, ...valueParts] = args
+    const value = valueParts.join(' ')
+    const allowedFields = ['status', 'method', 'email_content', 'notes', 'contact_email']
+    if (!allowedFields.includes(field)) {
+      console.error(`Error: field must be one of: ${allowedFields.join(', ')}`)
+      process.exit(1)
+    }
+    const updateStmt = db.prepare(`UPDATE applications SET ${field} = ? WHERE id = ?`)
+    updateStmt.run(value, id)
+    console.log(`Application #${id} updated: ${field} = "${value}"`)
+    break
+  }
+
   default:
     usage()
 }

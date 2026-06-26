@@ -20,7 +20,7 @@ Load the `job-application` skill now — it contains the full resume source of t
 2. **Collect** — Extract company name, job title, full JD, required skills, location, and contact email per listing.
 3. **Confirm** — Present findings to the user and ask which companies to apply to.
 4. **Tailor** — For each confirmed job, read the user's resume data from `user.json`, tailor it per the tailoring rules, write to `/tmp/opencode/tailored-[company].md`, generate PDF with `markdown2pdf_create_pdf`, but keep the temp .md file for verification.
-5. **Verify** — Load the `verifier` skill. Check (a) resume alignment with JD/company profile by reading the temp `.md` file, (b) one-page fit using `node scripts/pdf-pages.js`, (c) email alignment with JD. Edit the temp `.md` and regenerate PDF if any check fails. Delete temp `.md` only after all checks pass.
+5. **Verify** — Load the `reviewer` skill. Check (a) resume alignment with JD/company profile by reading the temp `.md` file, (b) one-page fit using `node scripts/pdf-pages.js`, (c) email alignment with JD. Edit the temp `.md` and regenerate PDF if any check fails. Delete temp `.md` only after all checks pass.
 6. **Send** — Show the verified recipient, subject, and body to the user. Get explicit approval before calling any email tool.
 7. **Track** — Log to `applications.db` using `node scripts/track.js add ...`.
 

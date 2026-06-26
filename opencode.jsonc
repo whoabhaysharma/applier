@@ -22,6 +22,12 @@
       "command": ["node", ".mcp-servers/email/server.js"],
       "cwd": ".",
       "enabled": true
+    },
+    "pdf-to-image": {
+      "type": "local",
+      "command": ["node", ".mcp-servers/pdf-to-image/server.js"],
+      "cwd": ".",
+      "enabled": true
     }
   },
   "agent": {
